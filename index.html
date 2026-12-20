@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>APEX GP — Formula 1 Racing</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas-3d"></canvas>
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Front Page / Landing Overlay (3 Main Modes over live attract-mode race) -->
+    <div id="home-overlay" class="overlay visible">
+      <div class="home-wrap">
+        <div class="home-hero">
+          <div class="brand-badge hero-badge">F1</div>
+          <h1 class="home-title">APEX <span>GP</span></h1>
+          <p class="home-sub">FORMULA 1 RACING &bull; ALL 10 TEAMS &bull; 20 DRIVERS</p>
+        </div>
+
+        <div class="home-plates">
+          <button id="home-pick-team-btn" class="select-plate team-plate">
+            <div class="sp-swatch" id="home-team-swatch"></div>
+            <div class="sp-text">
+              <span class="sp-label">SELECT TEAM</span>
+              <strong id="home-team-name">Red Bull Racing</strong>
+              <span class="sp-sub" id="home-team-sub">10 Formula 1 Constructors</span>
+            </div>
+            <span class="sp-arrow">&rsaquo;</span>
+          </button>
+
+          <button id="home-pick-player-btn" class="select-plate player-plate">
+            <div id="home-driver-helmet" class="sp-helmet"></div>
+            <div class="sp-text">
+              <span class="sp-label">SELECT PLAYERS</span>
+              <strong id="home-driver-name">Max Verstappen #1</strong>
+              <span class="sp-sub" id="home-driver-sub">20 Drivers &bull; Switch Character</span>
+            </div>
+            <span class="sp-arrow">&rsaquo;</span>
+          </button>
+        </div>
+
+        <div class="mode-cards">
+          <!-- Option 1: Direct Race -->
+          <button id="home-play-btn" class="mode-card play">
+            <div class="mc-glow"></div>
+            <div class="mc-top">
+              <span class="mc-tag live">INSTANT RACE</span>
+              <span class="mc-num">01</span>
+            </div>
+            <div class="mc-icon">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <h2 class="mc-title">PLAY</h2>
+            <p class="mc-desc">Jump straight into a direct Grand Prix race on track now.</p>
+            <div class="mc-footer" id="home-play-meta">Red Bull &bull; VER &bull; Bahrain GP</div>
+          </button>
+
+          <!-- Option 2: Career Mode -->
+          <button id="home-career-btn" class="mode-card career">
+            <div class="mc-glow"></div>
+            <div class="mc-top">
+              <span class="mc-tag gold">10-RACE SEASON</span>
+              <span class="mc-num">02</span>
+            </div>
+            <div class="mc-icon">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9H4a2 2 0 0 1-2-2V5h4M18 9h2a2 2 0 0 0 2-2V5h-4"/><path d="M6 5h12v4a6 6 0 0 1-12 0V5z"/><path d="M12 15v4M8 21h8"/></svg>
+            </div>
+            <h2 class="mc-title">CAREER MODE</h2>
+            <p class="mc-desc">Unlock all 10 F1 circuits and fight for the World Championship.</p>
+            <div class="mc-footer" id="home-career-meta">1 / 10 Circuits Unlocked</div>
+          </button>
+
+          <!-- Option 3: Online (Coming Soon) -->
+          <button id="home-online-btn" class="mode-card online locked" aria-disabled="true">
+            <div class="mc-top">
+              <span class="mc-tag soon">COMING SOON</span>
+              <span class="mc-num">03</span>
+            </div>
+            <div class="mc-icon">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            </div>
+            <h2 class="mc-title">ONLINE</h2>
+            <p class="mc-desc">Multiplayer lobbies, ranked leagues &amp; live head-to-head battles.</p>
+            <div class="mc-footer">Launching in a future update</div>
+          </button>
+        </div>
+
+        <div class="home-bottom-row">
+          <button id="home-tutorial-btn" class="setup-link-btn tutorial-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            TUTORIAL &bull; FOLLOW MAX VERSTAPPEN
+          </button>
+          <button id="home-setup-btn" class="setup-link-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+            CUSTOMIZE TEAM, DRIVER &amp; CIRCUIT
+          </button>
+          <span id="home-toast" class="home-toast hidden">Online Multiplayer is coming soon!</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dedicated Plate 1 Modal: SELECT TEAM (All 10 F1 Teams) -->
+    <div id="team-picker-overlay" class="overlay hidden">
+      <div class="menu-card picker-card">
+        <div class="setup-top-bar">
+          <div class="brand-row" style="margin-bottom:0">
+            <div class="brand-badge">F1</div>
+            <div>
+              <h2 class="brand-title" style="font-size:26px">SELECT <span>TEAM</span></h2>
+              <p class="brand-sub">ALL 10 FORMULA 1 CONSTRUCTORS</p>
+            </div>
+          </div>
+          <button id="team-picker-close-btn" class="primary-btn compact-p">DONE</button>
+        </div>
+        <div class="team-grid picker-teams-large" id="picker-team-grid"></div>
+      </div>
+    </div>
+
+    <!-- Dedicated Plate 2 Modal: SELECT PLAYERS (All 20 Drivers) -->
+    <div id="player-picker-overlay" class="overlay hidden">
+      <div class="menu-card picker-card">
+        <div class="setup-top-bar">
+          <div class="brand-row" style="margin-bottom:0">
+            <div class="brand-badge">F1</div>
+            <div>
+              <h2 class="brand-title" style="font-size:26px">SELECT <span>PLAYERS</span></h2>
+              <p class="brand-sub">ALL 20 DRIVERS &bull; HELMETS &amp; RATINGS</p>
+            </div>
+          </div>
+          <button id="player-picker-close-btn" class="primary-btn compact-p">DONE</button>
+        </div>
+        <div class="all-players-grid" id="picker-all-players-grid"></div>
+      </div>
+    </div>
+
+    <!-- Career Mode Championship Hub -->
+    <div id="career-overlay" class="overlay hidden">
+      <div class="menu-card career-card">
+        <div class="career-header">
+          <div class="brand-row" style="margin-bottom:0">
+            <div class="brand-badge">F1</div>
+            <div>
+              <h2 class="brand-title" style="font-size:28px">CAREER <span>SEASON</span></h2>
+              <p class="brand-sub" id="career-sub">2026 WORLD CHAMPIONSHIP &bull; 10 ROUNDS</p>
+            </div>
+          </div>
+          <button id="career-back-btn" class="secondary-btn compact">&larr; HOME</button>
+        </div>
+
+        <div id="career-driver-banner" class="career-driver-banner"></div>
+
+        <div class="career-body">
+          <div class="career-col">
+            <label class="section-label">SEASON CALENDAR</label>
+            <div id="career-calendar" class="career-calendar"></div>
+          </div>
+          <div class="career-col">
+            <label class="section-label">CHAMPIONSHIP STANDINGS</label>
+            <div id="career-standings" class="career-standings"></div>
+          </div>
+        </div>
+
+        <div class="career-footer">
+          <div class="career-footer-left">
+            <button id="career-change-driver-btn" class="secondary-btn compact">CHANGE TEAM / DRIVER</button>
+            <button id="career-reset-btn" class="secondary-btn compact danger-outline">NEW SEASON</button>
+          </div>
+          <button id="career-race-btn" class="primary-btn">
+            <span id="career-race-btn-label">START ROUND 1</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Start / Race Setup Overlay (runs over live attract-mode race) -->
+    <div id="menu-overlay" class="overlay hidden">
+      <div class="menu-card">
+        <div class="setup-top-bar">
+          <div class="brand-row" style="margin-bottom:0">
+            <div class="brand-badge">F1</div>
+            <div>
+              <h1 class="brand-title">APEX <span>GP</span></h1>
+              <p class="brand-sub">RACE SETUP &bull; TEAMS &amp; DRIVERS</p>
+            </div>
+          </div>
+          <button id="setup-back-btn" class="secondary-btn compact">&larr; HOME</button>
+        </div>
+
+        <div class="menu-grid">
+          <div class="menu-section full-span">
+            <label class="section-label">CIRCUIT</label>
+            <div class="chip-group" id="track-selector"></div>
+          </div>
+
+          <div class="menu-section full-span">
+            <div class="label-row">
+              <label class="section-label">SELECT TEAM</label>
+              <span class="selected-team-info" id="selected-team-info">Red Bull Racing &bull; VER</span>
+            </div>
+            <div class="team-grid" id="team-selector"></div>
+          </div>
+
+          <div class="menu-section full-span">
+            <label class="section-label">SELECT DRIVER</label>
+            <div class="driver-row" id="driver-selector"></div>
+          </div>
+
+          <div class="menu-section">
+            <label class="section-label">MODE</label>
+            <div class="chip-group" id="mode-selector">
+              <button class="chip active" data-mode="race">Grand Prix</button>
+              <button class="chip" data-mode="tt">Time Trial</button>
+            </div>
+          </div>
+
+          <div class="menu-section" id="grid-section">
+            <label class="section-label">GRID SIZE</label>
+            <div class="chip-group" id="grid-selector">
+              <button class="chip active" data-grid="10">10 Cars (1/Team)</button>
+              <button class="chip" data-grid="20">20 Cars (Full F1)</button>
+            </div>
+          </div>
+
+          <div class="menu-section" id="laps-section">
+            <label class="section-label">RACE DISTANCE</label>
+            <div class="chip-group" id="laps-selector">
+              <button class="chip active" data-laps="3">3 Laps</button>
+              <button class="chip" data-laps="5">5 Laps</button>
+              <button class="chip" data-laps="8">8 Laps</button>
+            </div>
+          </div>
+
+          <div class="menu-section">
+            <label class="section-label">DIFFICULTY</label>
+            <div class="chip-group" id="difficulty-selector">
+              <button class="chip" data-diff="rookie">Rookie</button>
+              <button class="chip active" data-diff="pro">Pro</button>
+              <button class="chip" data-diff="legend">Legend</button>
+            </div>
+          </div>
+
+          <div class="menu-section full-span">
+            <label class="section-label">STARTING TIRE</label>
+            <div class="chip-group" id="tire-selector">
+              <button class="chip tire-soft active" data-tire="soft"><span class="tire-dot soft"></span>Soft (Max Grip)</button>
+              <button class="chip tire-medium" data-tire="medium"><span class="tire-dot medium"></span>Medium (Balanced)</button>
+              <button class="chip tire-hard" data-tire="hard"><span class="tire-dot hard"></span>Hard (Durable)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-strip">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Arrows</kbd> Drive</span>
+          <span><kbd>Space</kbd> ERS Boost</span>
+          <span><kbd>E</kbd> DRS</span>
+          <span><kbd>C</kbd> Safety Car</span>
+          <span><kbd>V</kbd> 3D Cam</span>
+          <span><kbd>R</kbd> Reset</span>
+          <span><kbd>P</kbd> Pause</span>
+          <span><kbd>M</kbd> Mute</span>
+        </div>
+
+        <div class="menu-actions">
+          <button id="start-btn" class="primary-btn">
+            <span>START RACE</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+          <div id="best-lap-badge" class="best-lap-badge hidden">
+            <span>TRACK RECORD</span>
+            <strong id="menu-best-lap">--:--.---</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Race HUD -->
+    <div id="hud" class="hud hidden">
+      <!-- Top-Left: Position, Lap & Timing Tower -->
+      <div class="hud-top-left">
+        <div class="timing-header">
+          <div class="pos-box" id="hud-pos-box">
+            <span class="pos-prefix">P</span><span id="hud-pos">1</span>
+            <span class="pos-total" id="hud-pos-total">/ 10</span>
+          </div>
+          <div class="lap-box">
+            <span class="hud-label">LAP</span>
+            <span class="hud-val" id="hud-lap">1 / 3</span>
+          </div>
+        </div>
+        <div class="lap-time-box">
+          <div class="time-row">
+            <span class="hud-label">TIME</span>
+            <span class="mono-val" id="hud-lap-time">00:00.000</span>
+          </div>
+          <div class="time-row">
+            <span class="hud-label">BEST</span>
+            <span class="mono-val accent" id="hud-best-time">--:--.---</span>
+          </div>
+          <div class="sector-dots" id="hud-sectors">
+            <div class="sector-pill" data-s="0">S1</div>
+            <div class="sector-pill" data-s="1">S2</div>
+            <div class="sector-pill" data-s="2">S3</div>
+          </div>
+        </div>
+        <div id="hud-standings" class="standings-mini"></div>
+      </div>
+
+      <!-- Top-Center: Race Lights & Event Banner -->
+      <div class="hud-top-center">
+        <div id="start-gantry" class="start-gantry hidden">
+          <div class="light-pod"><span class="lamp"></span><span class="lamp"></span></div>
+          <div class="light-pod"><span class="lamp"></span><span class="lamp"></span></div>
+          <div class="light-pod"><span class="lamp"></span><span class="lamp"></span></div>
+          <div class="light-pod"><span class="lamp"></span><span class="lamp"></span></div>
+          <div class="light-pod"><span class="lamp"></span><span class="lamp"></span></div>
+        </div>
+        <div id="event-banner" class="event-banner hidden"></div>
+        <div id="sc-badge" class="sc-badge hidden">
+          <span class="sc-dot"></span>
+          <span>SAFETY CAR</span>
+          <span class="sc-timer" id="sc-timer">10s</span>
+        </div>
+        <div id="wrong-way-banner" class="wrong-way-banner hidden">WRONG WAY</div>
+        <div id="pit-banner" class="pit-banner hidden">
+          <div class="pit-title">PIT STOP SERVICE</div>
+          <div class="pit-bar-wrap"><div id="pit-bar-fill" class="pit-bar-fill"></div></div>
+          <div class="pit-sub" id="pit-sub">CHANGING TIRES...</div>
+        </div>
+        <div id="tutorial-hud" class="tutorial-hud hidden">
+          <div class="tut-head">
+            <span class="tut-badge" id="tut-step-badge">MAX VERSTAPPEN &bull; COACH</span>
+            <span class="tut-progress" id="tut-progress">1 / 5</span>
+            <button id="tut-skip-btn" class="tut-skip">EXIT</button>
+          </div>
+          <div class="tut-title" id="tut-title">Follow Max Verstappen!</div>
+          <div class="tut-desc" id="tut-desc">Hold <strong>W</strong> or <strong>&uarr;</strong> to accelerate off the line.</div>
+          <div class="tut-bar-wrap"><div id="tut-bar-fill" class="tut-bar-fill"></div></div>
+        </div>
+      </div>
+
+      <!-- Top-Right: Audio / Pause / Quick Actions + Minimap -->
+      <div class="hud-top-right">
+        <div class="hud-actions">
+          <button id="btn-cam" class="icon-btn" title="Switch 3D Camera (V)">CHASE</button>
+          <button id="btn-mute" class="icon-btn" title="Mute / Unmute (M)">SND</button>
+          <button id="btn-pause" class="icon-btn" title="Pause (P)">PAUSE</button>
+        </div>
+        <div class="minimap-card">
+          <canvas id="minimap-canvas" width="170" height="170"></canvas>
+        </div>
+        <div id="delta-pill" class="delta-pill hidden">+0.000</div>
+      </div>
+
+      <!-- Bottom-Right: F1 Telemetry Pod -->
+      <div class="hud-bottom-right">
+        <div class="telemetry-pod">
+          <div class="rpm-strip" id="rpm-strip"></div>
+          <div class="telemetry-main">
+            <div class="gear-box">
+              <span class="hud-label">GEAR</span>
+              <span id="hud-gear" class="gear-val">N</span>
+            </div>
+            <div class="speed-box">
+              <span id="hud-speed" class="speed-val">0</span>
+              <span class="speed-unit">KM/H</span>
+            </div>
+            <div class="tire-box">
+              <div id="hud-tire-ring" class="tire-ring soft">S</div>
+              <span id="hud-tire-wear" class="tire-wear">100%</span>
+            </div>
+          </div>
+          <div class="bars-row">
+            <div class="ers-wrap">
+              <div class="bar-label-row">
+                <span>ERS</span>
+                <span id="hud-ers-pct">100%</span>
+              </div>
+              <div class="bar-track">
+                <div id="hud-ers-fill" class="bar-fill ers"></div>
+              </div>
+            </div>
+            <div id="hud-drs-badge" class="drs-badge">DRS</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom-Left: Active Driver Badge + Next Pit Compound -->
+      <div class="hud-bottom-left">
+        <div class="driver-hud-badge" id="hud-driver-badge">
+          <div id="hud-driver-helmet" class="driver-hud-helmet"></div>
+          <div class="driver-hud-text">
+            <strong id="hud-driver-name">M. Verstappen</strong>
+            <span id="hud-driver-meta">#1 &bull; Red Bull Racing</span>
+          </div>
+        </div>
+        <div class="pit-choice-hint" id="pit-choice-hint">
+          <span class="hud-label">NEXT PIT</span>
+          <button class="mini-tire" data-pit-tire="soft" title="Key 1"><span class="tire-dot soft"></span>1</button>
+          <button class="mini-tire" data-pit-tire="medium" title="Key 2"><span class="tire-dot medium"></span>2</button>
+          <button class="mini-tire" data-pit-tire="hard" title="Key 3"><span class="tire-dot hard"></span>3</button>
+        </div>
+      </div>
+
+      <!-- Touch Controls (shown only on coarse pointer / narrow screens) -->
+      <div id="touch-controls" class="touch-controls">
+        <div class="touch-left">
+          <button id="t-left" class="touch-btn">&larr;</button>
+          <button id="t-right" class="touch-btn">&rarr;</button>
+        </div>
+        <div class="touch-right">
+          <button id="t-ers" class="touch-btn small ers-btn">ERS</button>
+          <button id="t-drs" class="touch-btn small drs-btn">DRS</button>
+          <button id="t-brake" class="touch-btn brake">BRK</button>
+          <button id="t-gas" class="touch-btn gas">GAS</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pause-overlay" class="overlay hidden">
+      <div class="modal-card">
+        <h2>RACE PAUSED</h2>
+        <div class="modal-actions">
+          <button id="resume-btn" class="primary-btn">RESUME</button>
+          <button id="restart-btn" class="secondary-btn">RESTART RACE</button>
+          <button id="menu-btn" class="secondary-btn">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Finish / Podium Results Overlay -->
+    <div id="results-overlay" class="overlay hidden">
+      <div class="modal-card results-card">
+        <div class="results-header">
+          <span id="results-eyebrow" class="results-eyebrow">CHECKERED FLAG</span>
+          <h2 id="results-title">P1 FINISH</h2>
+          <p id="results-subtitle" class="results-subtitle">Monza Royale &bull; 3 Laps</p>
+        </div>
+        <div class="results-stats">
+          <div class="stat-pill">
+            <span>TOTAL TIME</span>
+            <strong id="res-total-time">--:--.---</strong>
+          </div>
+          <div class="stat-pill">
+            <span>FASTEST LAP</span>
+            <strong id="res-best-lap">--:--.---</strong>
+          </div>
+          <div class="stat-pill">
+            <span>POSITION</span>
+            <strong id="res-position">P1</strong>
+          </div>
+        </div>
+        <div id="results-table" class="results-table"></div>
+        <div class="modal-actions row">
+          <button id="res-restart-btn" class="primary-btn">RACE AGAIN</button>
+          <button id="res-menu-btn" class="secondary-btn">CHANGE CIRCUIT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="teams.js"></script>
+  <script src="tracks.js"></script>
+  <script src="audio.js"></script>
+  <script src="three.min.js"></script>
+  <script src="renderer3d.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
